@@ -8,7 +8,11 @@
 
   // ---------- 索引 ----------
   var byChar = {};
-  DATA.forEach(function (e) { byChar[e.c] = e; });
+  var byForm = {}; // 繁体 → 字条目（URL/检索可用繁体命中）
+  DATA.forEach(function (e) {
+    byChar[e.c] = e;
+    if (e.f && e.f !== e.c) byForm[e.f] = e;
+  });
 
   var state = {
     entry: null,      // 当前字
@@ -55,8 +59,13 @@
   function route() {
     stopPlay();
     var m = location.hash.match(/^#\/c\/(.+)$/);
-    if (m && byChar[decodeURIComponent(m[1])]) {
-      state.entry = byChar[decodeURIComponent(m[1])];
+    var ent = null;
+    if (m) {
+      var want = decodeURIComponent(m[1]);
+      ent = byChar[want] || byForm[want] || null;
+    }
+    if (ent) {
+      state.entry = ent;
       state.stageIdx = 0;
       renderDetail();
     } else {
